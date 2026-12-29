@@ -12,6 +12,7 @@
 
 ### Tech Dept
 * Upgrade to Vert.x v5 ([MODAUD-305](https://folio-org.atlassian.net/browse/MODAUD-305))
+* Add DeployConfig.json (ADR-0013 Configuration Management) ([MODAUD-319](https://folio-org.atlassian.net/browse/MODAUD-319))
 
 
 ## 3.0.0 2026-04-16
