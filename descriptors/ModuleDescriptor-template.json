@@ -190,7 +190,7 @@
     },
     {
       "id": "circulation-logs",
-      "version": "1.3",
+      "version": "1.4",
       "handlers": [
         {
           "methods": [
@@ -617,7 +617,7 @@
       },
       {
         "name": "REPLICATION_FACTOR",
-        "value": "1"
+        "value": "2"
       }
     ]
   }

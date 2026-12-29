@@ -2,6 +2,7 @@ package org.folio.builder.service;
 
 import static org.folio.rest.jaxrs.model.LogRecord.Action.AGE_TO_LOST;
 import static org.folio.rest.jaxrs.model.LogRecord.Action.ANONYMIZE;
+import static org.folio.rest.jaxrs.model.LogRecord.Action.AUTOMATIC_RENEWAL_FAILED;
 import static org.folio.rest.jaxrs.model.LogRecord.Action.CHANGED_DUE_DATE;
 import static org.folio.rest.jaxrs.model.LogRecord.Action.HELD_FOR_USE_AT_LOCATION;
 import static org.folio.rest.jaxrs.model.LogRecord.Action.PICKED_UP_FOR_USE_AT_LOCATION;
@@ -10,6 +11,7 @@ import static org.folio.util.Constants.SYSTEM;
 import static org.folio.util.LogEventPayloadField.ACTION;
 import static org.folio.utils.TenantApiTestUtil.LOAN_AGE_TO_LOST_PAYLOAD_JSON;
 import static org.folio.utils.TenantApiTestUtil.LOAN_ANONYMIZE_PAYLOAD_JSON;
+import static org.folio.utils.TenantApiTestUtil.LOAN_AUTOMATIC_RENEWAL_FAILED_PAYLOAD_JSON;
 import static org.folio.utils.TenantApiTestUtil.LOAN_CHANGED_DUE_DATE_PAYLOAD_JSON;
 import static org.folio.utils.TenantApiTestUtil.LOAN_PAYLOAD_JSON;
 import static org.folio.utils.TenantApiTestUtil.LOAN_WRONG_ACTION_JSON;
@@ -135,6 +137,32 @@ public class LoanRecordBuilderTest extends BuilderTestBase {
     assertThat(loanLogRecord.getDate(), is(not(nullValue())));
     assertThat(loanLogRecord.getServicePointId(), equalTo("c4c90014-c8c9-4ade-8f24-b5e313319f4b"));
     assertThat(loanLogRecord.getSource(), equalTo("ADMINISTRATOR, DIKU"));
+  }
+
+  @Test
+  void testAutomaticRenewalFailed() throws Exception {
+    logger.info("===== Test loan log records builder: Automatic renewal failed =====");
+
+    JsonObject payload = new JsonObject(getFile(LOAN_AUTOMATIC_RENEWAL_FAILED_PAYLOAD_JSON));
+    List<LogRecord> records = loanRecordBuilder.buildLogRecord(payload).get();
+
+    assertThat(records.size(), equalTo(1));
+
+    LogRecord loanLogRecord = records.get(0);
+    assertThat(loanLogRecord.getItems().size(), equalTo(1));
+    assertThat(loanLogRecord.getUserBarcode(), equalTo("631888472578233"));
+    assertThat(loanLogRecord.getItems().get(0).getItemBarcode(), equalTo("90001"));
+    assertThat(loanLogRecord.getItems().get(0).getItemId(), equalTo("100d10bf-2f06-4aa0-be15-0b95b2d9f9f4"));
+    assertThat(loanLogRecord.getItems().get(0).getInstanceId(), equalTo("5bf370e0-8cca-4d9c-82e4-5170ab2a0a40"));
+    assertThat(loanLogRecord.getItems().get(0).getHoldingId(), equalTo("e3ff6133-b9a2-4d4c-a1c9-dc1867d4df20"));
+    assertThat(loanLogRecord.getItems().get(0).getLoanId(), equalTo("336ec84c-27ed-483d-92e3-926fafa7ed2e"));
+    assertThat(loanLogRecord.getObject(), equalTo(LogRecord.Object.LOAN));
+    assertThat(loanLogRecord.getAction(), equalTo(AUTOMATIC_RENEWAL_FAILED));
+    assertThat(loanLogRecord.getDate(), is(not(nullValue())));
+    assertThat(loanLogRecord.getServicePointId(), equalTo("c4c90014-c8c9-4ade-8f24-b5e313319f4b"));
+    assertThat(loanLogRecord.getSource(), equalTo("ADMINISTRATOR, DIKU"));
+    assertThat(loanLogRecord.getDescription(),
+      equalTo("items cannot be renewed when there is an active recall request"));
   }
 
   @Test

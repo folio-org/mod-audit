@@ -6,6 +6,7 @@ import static org.awaitility.Awaitility.await;
 import static org.folio.rest.jaxrs.model.LogRecord.Action.CREATED_THROUGH_OVERRIDE;
 import static org.folio.util.Constants.NO_BARCODE;
 import static org.folio.utils.TenantApiTestUtil.LOAN_ANONYMIZE_PAYLOAD_JSON;
+import static org.folio.utils.TenantApiTestUtil.LOAN_AUTOMATIC_RENEWAL_FAILED_PAYLOAD_JSON;
 import static org.folio.utils.TenantApiTestUtil.SAMPLES;
 import static org.folio.utils.TenantApiTestUtil.getFile;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -125,6 +126,28 @@ public class CirculationLogsImplApiTest extends ApiTestBase {
       .and().body("logRecords[4].linkToIds.userId", is(emptyOrNullString()))
       .and().body("logRecords[5].userBarcode", is(NO_BARCODE))
       .and().body("logRecords[5].linkToIds.userId", is(emptyOrNullString()));
+  }
+
+  @Test
+  void automaticRenewalFailedShouldBeRetrievableByActionQuery() {
+    logger.info("Automatic renewal failed: event should be persisted and retrievable by action query");
+
+    KafkaTestProducerUtil.publishLogRecordEvent(TestSuite.getVertx(), TENANT.getValue(),
+      getFile(LOAN_AUTOMATIC_RENEWAL_FAILED_PAYLOAD_JSON));
+
+    var isolatingQuery = "?query=(items=90001)";
+    awaitTotalRecords(isolatingQuery, 1);
+
+    given().headers(headers()).get(CIRCULATION_LOGS_ENDPOINT + "?query=action==(\"Automatic renewal failed\")")
+      .then().log().all().statusCode(200)
+      .assertThat()
+      .body("totalRecords", equalTo(1))
+      .body("logRecords[0].action", equalTo("Automatic renewal failed"))
+      .body("logRecords[0].description", equalTo("items cannot be renewed when there is an active recall request"))
+      .body("logRecords[0].items[0].itemBarcode", equalTo("90001"))
+      .body("logRecords[0].items[0].itemId", equalTo("100d10bf-2f06-4aa0-be15-0b95b2d9f9f4"))
+      .body("logRecords[0].items[0].loanId", equalTo("336ec84c-27ed-483d-92e3-926fafa7ed2e"))
+      .body("logRecords[0].userBarcode", equalTo("631888472578233"));
   }
 
   @Test

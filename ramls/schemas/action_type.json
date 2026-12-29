@@ -5,6 +5,7 @@
   "enum": [
     "Age to lost",
     "Anonymize",
+    "Automatic renewal failed",
     "Billed",
     "Cancelled",
     "Cancelled as error",
