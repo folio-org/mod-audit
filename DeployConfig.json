@@ -1,0 +1,188 @@
+{
+  "_disclaimer": "Default values are calibrated against the bugfest reference baseline of 3 standalone tenants and 11 consortia tenants. See ADR-0013 (Module configuration management) for the governance model behind this file.",
+  "description": "mod-audit configuration template",
+  "moduleDefaults": {
+    "resources": [
+      {
+        "name": "cpu",
+        "value": "64",
+        "description": "CPU request/limit for the mod-audit container"
+      },
+      {
+        "name": "memory",
+        "value": "1024",
+        "description": "Memory hard limit for the mod-audit container in MiB"
+      },
+      {
+        "name": "memoryReservation",
+        "value": "896",
+        "description": "Memory reservation (soft limit) for the mod-audit container in MiB"
+      }
+    ],
+    "java": [
+      {
+        "name": "xmx",
+        "value": "768m",
+        "description": "Maximum Java heap size"
+      },
+      {
+        "name": "MaxMetaspaceSize",
+        "value": "128m",
+        "description": "Maximum Java metaspace size"
+      },
+      {
+        "name": "MetaspaceSize",
+        "value": "88m",
+        "description": "Initial Java metaspace size"
+      }
+    ],
+    "deployment": {
+      "isHaSupported": true,
+      "replicasRecommendedCount": 2,
+      "description": "mod-audit supports horizontal scaling. Kafka consumer groups coordinate shared event processing across instances."
+    },
+    "kong": {
+      "timeouts": {
+        "connect": "60s",
+        "send": "60s",
+        "read": "60s"
+      },
+      "description": "Default Kong proxy timeouts are sufficient for mod-audit API requests."
+    },
+    "EnvVars": [
+      {
+        "name": "JAVA_OPTIONS",
+        "value": "-XX:MaxRAMPercentage=66.0",
+        "description": "Additional JVM options applied to the mod-audit process.",
+        "type": "CONFIG",
+        "essential": false
+      },
+      {
+        "name": "DB_HOST",
+        "value": null,
+        "description": "PostgreSQL host used by the module.",
+        "type": "DB",
+        "essential": true
+      },
+      {
+        "name": "DB_PORT",
+        "value": "5432",
+        "description": "PostgreSQL port used by the module.",
+        "type": "DB",
+        "essential": false
+      },
+      {
+        "name": "DB_DATABASE",
+        "value": null,
+        "description": "PostgreSQL database name used by the module.",
+        "type": "DB",
+        "essential": true
+      },
+      {
+        "name": "DB_USERNAME",
+        "value": null,
+        "description": "PostgreSQL user name used by the module.",
+        "type": "DB",
+        "essential": true
+      },
+      {
+        "name": "DB_PASSWORD",
+        "value": null,
+        "description": "PostgreSQL password used by the module.",
+        "type": "DB",
+        "essential": true
+      },
+      {
+        "name": "DB_MAXPOOLSIZE",
+        "value": "5",
+        "description": "Maximum size of the PostgreSQL connection pool.",
+        "type": "DB",
+        "essential": false
+      },
+      {
+        "name": "DB_QUERYTIMEOUT",
+        "value": "60000",
+        "description": "PostgreSQL query timeout in milliseconds.",
+        "type": "DB",
+        "essential": false
+      },
+      {
+        "name": "DB_CHARSET",
+        "value": "UTF-8",
+        "description": "PostgreSQL client character set.",
+        "type": "DB",
+        "essential": false
+      },
+      {
+        "name": "KAFKA_HOST",
+        "value": "kafka",
+        "description": "Kafka broker host used by the module's event consumers and producers.",
+        "type": "KAFKA",
+        "essential": true
+      },
+      {
+        "name": "KAFKA_PORT",
+        "value": "9092",
+        "description": "Kafka broker port used by the module's event consumers and producers.",
+        "type": "KAFKA",
+        "essential": false
+      },
+      {
+        "name": "REPLICATION_FACTOR",
+        "value": "1",
+        "description": "Kafka topic replication factor used when the module creates topics during tenant activation.",
+        "type": "KAFKA",
+        "essential": false
+      },
+      {
+        "name": "MAX_REQUEST_SIZE",
+        "value": "4000000",
+        "description": "Maximum Kafka message size in bytes accepted by the module's Kafka clients.",
+        "type": "KAFKA",
+        "essential": false
+      },
+      {
+        "name": "ENV",
+        "value": "folio",
+        "description": "Logical deployment name used as the prefix in Kafka topic names.",
+        "type": "CONFIG",
+        "essential": false
+      },
+      {
+        "name": "OKAPI_URL",
+        "value": "http://okapi:9130",
+        "description": "Okapi base URL used for outbound calls made while processing Kafka events.",
+        "type": "CONFIG",
+        "essential": false
+      },
+      {
+        "name": "SYSTEM_USER_ENABLED",
+        "value": true,
+        "description": "Defines whether the system user is created at tenant initialization. Specific to the Eureka environment; when true the module runs in Eureka mode.",
+        "type": "FUNCTIONAL",
+        "essential": false
+      },
+      {
+        "name": "AUDIT_LOG_RECORD_KAFKA_CONSUMER_INSTANCESNUMBER",
+        "value": "2",
+        "description": "Number of consumer verticle instances deployed for the LOG_RECORD topic.",
+        "type": "KAFKA",
+        "essential": false
+      },
+      {
+        "name": "AUDIT_LOG_RECORD_KAFKA_CONSUMER_POOL_SIZE",
+        "value": "10",
+        "description": "Worker pool size assigned to the LOG_RECORD consumer verticle.",
+        "type": "KAFKA",
+        "essential": false
+      },
+      {
+        "name": "AUDIT_LOG_RECORD_KAFKA_CONSUMER_LOADLIMIT",
+        "value": "10",
+        "description": "Maximum number of in-flight LOG_RECORD messages processed before the consumer pauses to apply backpressure.",
+        "type": "KAFKA",
+        "essential": false
+      }
+    ]
+  }
+}
